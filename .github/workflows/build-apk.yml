@@ -33,10 +33,20 @@ jobs:
           gradle-version: '7.6.1'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
+        run: |
+          SETTINGS_FILE=$(find . -maxdepth 4 -name 'settings.gradle' | head -n 1)
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "No settings.gradle found. Repository layout:"
+            find . -maxdepth 3
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+          echo "Building in: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          gradle assembleDebug --stacktrace
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: CarHubApp-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: '**/build/outputs/apk/debug/*.apk'
