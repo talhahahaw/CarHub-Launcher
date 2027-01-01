@@ -34,10 +34,12 @@ jobs:
 
       - name: Build Debug APK
         run: |
+          if [ -f "CarHubApp_Source.zip" ]; then
+            unzip -o CarHubApp_Source.zip -d extracted
+          fi
           SETTINGS_FILE=$(find . -maxdepth 4 -name 'settings.gradle' | head -n 1)
           if [ -z "$SETTINGS_FILE" ]; then
-            echo "No settings.gradle found. Repository layout:"
-            find . -maxdepth 3
+            echo "No settings.gradle found."
             exit 1
           fi
           PROJECT_DIR=$(dirname "$SETTINGS_FILE")
